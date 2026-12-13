@@ -130,4 +130,43 @@ public class PetStoreTest
         assertTrue(Numbers.isEven(number));
     }
 
+    //added code to increase coverage
+
+    /**
+     * Verify that initAddDuplicateItem loads the default inventory
+     * and then adds the extra pet to it
+     */
+    @Test
+    @DisplayName("Init Add Duplicate Item Test")
+    public void initAddDuplicateItemTest() {
+        PetStore store = new PetStore();
+        store.initAddDuplicateItem(new Dog(AnimalType.DOMESTIC, Skin.FUR, Gender.MALE,
+                Breed.POODLE, new BigDecimal("650.00"), 1));
+        assertEquals(6, store.getPetsForSale().size());
+    }
+
+    /**
+     * Verify that selling a pet with a pet store id of 0
+     * throws a {@link PetNotFoundSaleException}
+     */
+    @Test
+    @DisplayName("Pet Not Found Exception Test")
+    public void petNotFoundTest() {
+        Dog noId = new Dog(AnimalType.DOMESTIC, Skin.FUR, Gender.MALE,
+                Breed.POODLE, new BigDecimal("650.00"), 0);
+        assertThrows(PetNotFoundSaleException.class, () -> petStore.soldPetItem(noId));
+    }
+
+    /**
+     * Verify that selling a cat that is not in the inventory
+     * throws a {@link DuplicatePetStoreRecordException}
+     */
+    @Test
+    @DisplayName("Cat Duplicate Record Exception Test")
+    public void catDuplicateTest() {
+        Cat cat = new Cat(AnimalType.DOMESTIC, Skin.UNKNOWN, Gender.FEMALE,
+                Breed.SPHYNX, new BigDecimal("100.00"), 99);
+        assertThrows(DuplicatePetStoreRecordException.class, () -> petStore.soldPetItem(cat));
+    }
+
 }
