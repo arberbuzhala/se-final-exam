@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"animals"},{"l":"animals.petstore.pet"},{"l":"animals.petstore.pet.attributes"},{"l":"animals.petstore.pet.types"},{"l":"animals.petstore.store"},{"l":"number"},{"l":"org.example"},{"l":"tests"}];updateSearchResults();
