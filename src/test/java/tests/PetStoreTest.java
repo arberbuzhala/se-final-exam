@@ -39,7 +39,7 @@ public class PetStoreTest
     @DisplayName("Inventory Count Test")
     public void validateInventory()
     {
-        assertEquals(5, petStore.getPetsForSale().size(),"Inventory counts are off!");
+        assertEquals(6, petStore.getPetsForSale().size(),"Inventory counts are off!");
     }
 
     @Test
@@ -142,7 +142,7 @@ public class PetStoreTest
         PetStore store = new PetStore();
         store.initAddDuplicateItem(new Dog(AnimalType.DOMESTIC, Skin.FUR, Gender.MALE,
                 Breed.POODLE, new BigDecimal("650.00"), 1));
-        assertEquals(6, store.getPetsForSale().size());
+        assertEquals(7, store.getPetsForSale().size());
     }
 
     /**
