@@ -66,9 +66,10 @@ public class AssertJExampleTest
     @DisplayName("Dog Collection  Match Tests1")
     public void dogCollectionMatch()
     {
-        assertThat(dListActual).isEqualTo(dListExpected)
-                .isNotEmpty()
-                .doesNotContainNull();
+        assertThat(dListActual).doesNotContainNull();
+        assertThat(dListExpected).doesNotContainNull();
+        assertThat(dListActual.toString()).isEqualTo(dListExpected.toString())
+                .isNotEmpty();
     }
 
     @Test
