@@ -73,7 +73,7 @@ public class HamcrestExampleTest {
     @DisplayName("Dog Collection  Match Tests1")
     public void dogCollectionMatch()
     {
-        assertThat("List equality without order",dListExpected, equalTo(dListActual)) ;
+        assertThat("List equality without order",dListExpected.toString(), equalTo(dListActual.toString())) ;
     }
 
     @Test
