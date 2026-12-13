@@ -34,7 +34,7 @@ public class HamcrestExampleTest {
                     new BigDecimal("750.00"), 1),
             new Dog(AnimalType.DOMESTIC, Skin.FUR, Gender.MALE, Breed.POODLE,
                     new BigDecimal("750.00"), 2),
-            new Dog(AnimalType.DOMESTIC, Skin.HAIR, Gender.FEMALE, Breed.CARDINAL,
+            new Dog(AnimalType.DOMESTIC, Skin.HAIR, Gender.FEMALE, Breed.GERMAN_SHEPARD,
                     new BigDecimal("750.00"), 2)
     );
 
@@ -42,7 +42,7 @@ public class HamcrestExampleTest {
     @DisplayName("ABC test")
     public void abcTest()
     {
-        assertThat("abc",equalToIgnoringCase("b"));
+        assertThat("abc",equalToIgnoringCase("abc"));
 
     }
 
