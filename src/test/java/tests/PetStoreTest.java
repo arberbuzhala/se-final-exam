@@ -1,11 +1,14 @@
 package tests;
 
 import animals.AnimalType;
+import animals.petstore.pet.Pet;
 import animals.petstore.pet.attributes.Breed;
 import animals.petstore.pet.attributes.Gender;
+import animals.petstore.pet.attributes.PetType;
 import animals.petstore.pet.attributes.Skin;
 import animals.petstore.pet.types.Cat;
 import animals.petstore.pet.types.Dog;
+import animals.petstore.pet.types.Snake;
 import animals.petstore.store.DuplicatePetStoreRecordException;
 import animals.petstore.store.PetNotFoundSaleException;
 import animals.petstore.store.PetStore;
@@ -25,8 +28,8 @@ import static org.junit.jupiter.api.DynamicContainer.dynamicContainer;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 /**
- * Unit tests for the {@link PetStore} class: inventory, selling pets,
- * and the duplicate and not-found exceptions.
+ * Unit tests for the {@link PetStore} class: inventory, selling dogs, cats and
+ * snakes, and the duplicate record and pet not found exceptions.
  */
 public class PetStoreTest
 {
@@ -149,17 +152,98 @@ public class PetStoreTest
     }
 
     /**
-     * Example of parameterized test
-     * @param number to be tested
+     * Verify selling a cat that was added twice throws a
+     * {@link DuplicatePetStoreRecordException} with the expected message
      */
-    @ParameterizedTest
-    @ValueSource(ints = {2, 4, 6, -10, 128, Integer.MIN_VALUE}) // six numbers
-    void isNumberEven(int number)
-    {
-        assertTrue(Numbers.isEven(number));
+    @Test
+    @DisplayName("Sale of Cat Duplicate Record Exception Test")
+    public void catDupRecordExceptionTest() {
+        petStore.addPetInventoryItem(new Cat(AnimalType.DOMESTIC, Skin.UNKNOWN, Gender.FEMALE, Breed.SPHYNX,
+                new BigDecimal("100.00"), 2));
+        Cat sphynx = new Cat(AnimalType.DOMESTIC, Skin.UNKNOWN, Gender.FEMALE, Breed.SPHYNX,
+                new BigDecimal("100.00"), 2);
+
+        // Validation
+        String expectedMessage = "Duplicate Cat record store id [2]";
+        Exception exception = assertThrows(DuplicatePetStoreRecordException.class, () -> {
+            petStore.soldPetItem(sphynx);});
+        assertEquals(expectedMessage, exception.getMessage(), "DuplicateRecordExceptionTest was NOT encountered!");
     }
 
-    //added code to increase coverage
+    /**
+     * Verify selling a snake removes one item from the inventory and returns
+     * the matching snake. A second snake with a different id is added so the
+     * id filter is tested against a snake that matches and one that does not.
+     * @throws DuplicatePetStoreRecordException if duplicate pet record is found
+     * @throws PetNotFoundSaleException if pet is not found
+     */
+    @Test
+    @DisplayName("Sale of Snake Remove Item Test")
+    public void snakeSoldTest() throws DuplicatePetStoreRecordException, PetNotFoundSaleException {
+        // A second, distinct snake in the inventory ensures the id-match filter is
+        // exercised for both a Snake that matches and one that does not.
+        petStore.addPetInventoryItem(new Snake(AnimalType.WILD, Skin.SCALES, Gender.MALE, Breed.BALL_PYTHON,
+                new BigDecimal("80.00"), 5));
+        int inventorySize = petStore.getPetsForSale().size() - 1;
+        Snake corn = new Snake(AnimalType.DOMESTIC, Skin.SCALES, Gender.FEMALE, Breed.CORN,
+                new BigDecimal("150.00"), 4);
+        Snake removedItem = (Snake) petStore.soldPetItem(corn);
+
+        // Validation
+        assertEquals(inventorySize, petStore.getPetsForSale().size(), "Expected inventory does not match actual");
+        assertEquals(corn.getPetStoreId(), removedItem.getPetStoreId(), "The snake items are identical");
+    }
+
+    /**
+     * Verify selling a snake that was added twice throws a
+     * {@link DuplicatePetStoreRecordException} with the expected message
+     */
+    @Test
+    @DisplayName("Sale of Snake Duplicate Record Exception Test")
+    public void snakeDupRecordExceptionTest() {
+        petStore.addPetInventoryItem(new Snake(AnimalType.DOMESTIC, Skin.SCALES, Gender.FEMALE, Breed.CORN,
+                new BigDecimal("150.00"), 4));
+        Snake corn = new Snake(AnimalType.DOMESTIC, Skin.SCALES, Gender.FEMALE, Breed.CORN,
+                new BigDecimal("150.00"), 4);
+
+        // Validation
+        String expectedMessage = "Duplicate Snake record store id [4]";
+        Exception exception = assertThrows(DuplicatePetStoreRecordException.class, () -> {
+            petStore.soldPetItem(corn);});
+        assertEquals(expectedMessage, exception.getMessage(), "DuplicateRecordExceptionTest was NOT encountered!");
+    }
+
+    /**
+     * Verify selling a pet with no pet store id (0) throws a
+     * {@link PetNotFoundSaleException} with the expected message
+     */
+    @Test
+    @DisplayName("Sale of Pet Not In Store Exception Test")
+    public void petNotFoundSaleExceptionTest() {
+        Dog strayDog = new Dog(AnimalType.WILD, Skin.FUR, Gender.MALE, Breed.GREY_HOUND);
+
+        // Validation
+        String expectedMessage = "The Pet is not part of the pet store!!";
+        Exception exception = assertThrows(PetNotFoundSaleException.class, () -> {
+            petStore.soldPetItem(strayDog);});
+        assertEquals(expectedMessage, exception.getMessage(), "PetNotFoundSaleException was NOT encountered!");
+    }
+
+    /**
+     * Verify selling a pet type the store does not carry (a bird) throws a
+     * {@link PetNotFoundSaleException} with the expected message
+     */
+    @Test
+    @DisplayName("Sale of Unsupported Pet Type Exception Test")
+    public void unsupportedPetTypeSaleExceptionTest() {
+        Pet exoticPet = new Pet(PetType.BIRD, new BigDecimal("20.00"), Gender.UNKNOWN, 99);
+
+        // Validation
+        String expectedMessage = "The Pet type is not sold in this pet store!!";
+        Exception exception = assertThrows(PetNotFoundSaleException.class, () -> {
+            petStore.soldPetItem(exoticPet);});
+        assertEquals(expectedMessage, exception.getMessage(), "PetNotFoundSaleException was NOT encountered!");
+    }
 
     /**
      * Verify that initAddDuplicateItem loads the default inventory
@@ -168,34 +252,26 @@ public class PetStoreTest
     @Test
     @DisplayName("Init Add Duplicate Item Test")
     public void initAddDuplicateItemTest() {
-        PetStore store = new PetStore();
-        store.initAddDuplicateItem(new Dog(AnimalType.DOMESTIC, Skin.FUR, Gender.MALE,
-                Breed.POODLE, new BigDecimal("650.00"), 1));
-        assertEquals(7, store.getPetsForSale().size());
+        PetStore freshStore = new PetStore();
+        Dog extraDog = new Dog(AnimalType.DOMESTIC, Skin.FUR, Gender.MALE, Breed.GOLDEN_DOODLE,
+                new BigDecimal("500.00"), 9);
+
+        freshStore.initAddDuplicateItem(extraDog);
+
+        // Validation: default init() inventory (6) plus the explicitly added duplicate dog
+        assertEquals(7, freshStore.getPetsForSale().size(),
+                "Expected inventory does not match actual after initAddDuplicateItem");
     }
 
     /**
-     * Verify that selling a pet with a pet store id of 0
-     * throws a {@link PetNotFoundSaleException}
+     * Example of parameterized test
+     * @param number to be tested
      */
-    @Test
-    @DisplayName("Pet Not Found Exception Test")
-    public void petNotFoundTest() {
-        Dog noId = new Dog(AnimalType.DOMESTIC, Skin.FUR, Gender.MALE,
-                Breed.POODLE, new BigDecimal("650.00"), 0);
-        assertThrows(PetNotFoundSaleException.class, () -> petStore.soldPetItem(noId));
-    }
-
-    /**
-     * Verify that selling a cat that is not in the inventory
-     * throws a {@link DuplicatePetStoreRecordException}
-     */
-    @Test
-    @DisplayName("Cat Duplicate Record Exception Test")
-    public void catDuplicateTest() {
-        Cat cat = new Cat(AnimalType.DOMESTIC, Skin.UNKNOWN, Gender.FEMALE,
-                Breed.SPHYNX, new BigDecimal("100.00"), 99);
-        assertThrows(DuplicatePetStoreRecordException.class, () -> petStore.soldPetItem(cat));
+    @ParameterizedTest
+    @ValueSource(ints = {2, 4, 6, -10, 128, Integer.MIN_VALUE}) // six numbers
+    void isNumberEven(int number)
+    {
+        assertTrue(Numbers.isEven(number));
     }
 
 }
