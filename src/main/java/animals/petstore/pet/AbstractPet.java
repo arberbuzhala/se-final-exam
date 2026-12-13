@@ -29,6 +29,15 @@ public abstract class  AbstractPet {
      * @param skin type of skin the pet has
      * @return A message that tells if the pet is hypoallergenic
      */
+
+    /**
+     * Does the pet have legs
+     * @return true if the pet has legs
+     */
+    public boolean hasLegs()
+    {
+        return this.hasLegs;
+    }
     public String petHypoallergenic(Skin skin)
     {
         String petHypoallergenicStmt;
