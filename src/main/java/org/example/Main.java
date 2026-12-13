@@ -6,6 +6,7 @@ import animals.petstore.pet.attributes.Gender;
 import animals.petstore.pet.attributes.Skin;
 import animals.petstore.pet.types.Cat;
 import animals.petstore.pet.types.Dog;
+import animals.petstore.pet.types.Snake;
 
 public class Main {
     public static void main(String[] args) {
@@ -18,5 +19,8 @@ public class Main {
 
         Cat cat = new Cat(AnimalType.DOMESTIC, Skin.FUR, Gender.MALE, Breed.BURMESE);
         System.out.println(cat.toString());
+
+        Snake snake = new Snake(AnimalType.DOMESTIC, Skin.SCALES, Gender.FEMALE, Breed.CORN);
+        System.out.println(snake.toString());
     }
 }

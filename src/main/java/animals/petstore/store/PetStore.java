@@ -8,6 +8,7 @@ import animals.petstore.pet.attributes.PetType;
 import animals.petstore.pet.attributes.Skin;
 import animals.petstore.pet.types.Cat;
 import animals.petstore.pet.types.Dog;
+import animals.petstore.pet.types.Snake;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -44,7 +45,8 @@ public class PetStore
                 new BigDecimal("50.00"), 2));
         this.addPetInventoryItem(new Cat(AnimalType.DOMESTIC, Skin.UNKNOWN, Gender.FEMALE, Breed.SPHYNX,
                 new BigDecimal("100.00"),2));
-
+        this.addPetInventoryItem(new Snake(AnimalType.DOMESTIC, Skin.SCALES, Gender.FEMALE, Breed.CORN,
+                new BigDecimal("150.00"), 4));
 
     }
 
@@ -82,16 +84,27 @@ public class PetStore
         {
             throw new PetNotFoundSaleException("The Pet is not part of the pet store!!");
         }
-        else if (soldPet instanceof Dog)
+
+        Pet foundPet;
+        if (soldPet instanceof Dog)
         {
-            Dog foundDog = this.identifySoldDogFromInventory((Dog) soldPet);
-            this.removePetFromInventoryByPetId(PetType.DOG, soldPet.getPetStoreId());
-            return foundDog;
-        } else {
-            Cat foundCat = this.identifySoldCatFromInventory((Cat) soldPet);
-            this.removePetFromInventoryByPetId(PetType.CAT, soldPet.getPetStoreId());
-            return foundCat;
+            foundPet = this.identifySoldDogFromInventory((Dog) soldPet);
         }
+        else if (soldPet instanceof Cat)
+        {
+            foundPet = this.identifySoldCatFromInventory((Cat) soldPet);
+        }
+        else if (soldPet instanceof Snake)
+        {
+            foundPet = this.identifySoldSnakeFromInventory((Snake) soldPet);
+        }
+        else
+        {
+            throw new PetNotFoundSaleException("The Pet type is not sold in this pet store!!");
+        }
+
+        this.removePetFromInventoryByPetId(soldPet.getPetType(), soldPet.getPetStoreId());
+        return foundPet;
     }
     /**
      * Add item to the inventory list
@@ -109,26 +122,9 @@ public class PetStore
      */
     private void removePetFromInventoryByPetId(PetType petType, int petStoreId)
     {
-        List<Pet> otherPets = this.petsForSale.stream()
-                .filter(p -> (p.getPetType() != petType))
+        this.petsForSale = this.petsForSale.stream()
+                .filter(p -> !(p.getPetType() == petType && p.getPetStoreId() == petStoreId))
                 .collect(Collectors.toList());
-        switch(petType)
-        {
-            case CAT:
-                this.petsForSale = this.petsForSale.stream()
-                        .filter(p -> ((p instanceof Cat)
-                                && (p.getPetStoreId() != petStoreId)))
-                        .collect(Collectors.toList());
-                break;
-            default: //remove the dog
-                this.petsForSale = this.petsForSale.stream()
-                        .filter(p -> ((p instanceof Dog)
-                                && (p.getPetStoreId() != petStoreId)))
-                        .collect(Collectors.toList());
-
-                break;
-        }
-        this.petsForSale.addAll(otherPets);
     }
 
     /**
@@ -139,9 +135,9 @@ public class PetStore
      */
     private Dog identifySoldDogFromInventory(Dog soldDog) throws DuplicatePetStoreRecordException, PetNotFoundSaleException {
         List<Pet> dogPets= this.petsForSale.stream()
-                    .filter(p -> ((p instanceof Dog)
-                            && (p.getPetStoreId() == soldDog.getPetStoreId())))
-                    .collect(Collectors.toList());
+                .filter(p -> ((p instanceof Dog)
+                        && (p.getPetStoreId() == soldDog.getPetStoreId())))
+                .collect(Collectors.toList());
         if (dogPets.size()==1)
         {
             return (Dog) dogPets.get(0);
@@ -170,6 +166,28 @@ public class PetStore
         }
         else {
             throw new DuplicatePetStoreRecordException ("Duplicate Cat record store id [" + soldCat.getPetStoreId() + "]");
+        }
+    }
+
+    /**
+     * Identify the snake which was sold from the inventory list
+     * @param soldSnake the {@link Snake} that will be sold
+     * @return the {@link Snake} that was sold
+     * @throws DuplicatePetStoreRecordException if there is duplicate snake record
+     */
+    private Snake identifySoldSnakeFromInventory(Snake soldSnake) throws DuplicatePetStoreRecordException
+    {
+        List<Pet> snakePets = this.petsForSale.stream()
+                .filter(p -> ((p instanceof Snake)
+                        && (p.getPetStoreId() == soldSnake.getPetStoreId())))
+                .collect(Collectors.toList());
+
+        if (snakePets.size()==1)
+        {
+            return (Snake) snakePets.get(0);
+        }
+        else {
+            throw new DuplicatePetStoreRecordException ("Duplicate Snake record store id [" + soldSnake.getPetStoreId() + "]");
         }
     }
 
