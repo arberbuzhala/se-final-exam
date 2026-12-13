@@ -24,10 +24,18 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.DynamicContainer.dynamicContainer;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
+/**
+ * Unit tests for the {@link PetStore} class: inventory, selling pets,
+ * and the duplicate and not-found exceptions.
+ */
 public class PetStoreTest
 {
+    /** Pet store used by the tests, reloaded before each test */
     private static PetStore petStore;
 
+    /**
+     * Create a new pet store and load the default inventory before each test
+     */
     @BeforeEach
     public void loadThePetStoreInventory()
     {
@@ -35,6 +43,9 @@ public class PetStoreTest
         petStore.init();
     }
 
+    /**
+     * Verify the default inventory contains the expected number of pets
+     */
     @Test
     @DisplayName("Inventory Count Test")
     public void validateInventory()
@@ -42,6 +53,9 @@ public class PetStoreTest
         assertEquals(6, petStore.getPetsForSale().size(),"Inventory counts are off!");
     }
 
+    /**
+     * Verify the inventory can be printed without errors
+     */
     @Test
     @DisplayName("Print Inventory Test")
     public void printInventoryTest()
@@ -49,6 +63,11 @@ public class PetStoreTest
         petStore.printInventory();
     }
 
+    /**
+     * Verify selling the poodle removes one item from the inventory
+     * @throws DuplicatePetStoreRecordException if duplicate pet record is found
+     * @throws PetNotFoundSaleException if pet is not found
+     */
     @Test
     @DisplayName("Sale of Poodle Remove Item Test")
     public void poodleSoldTest() throws DuplicatePetStoreRecordException, PetNotFoundSaleException {
@@ -61,6 +80,10 @@ public class PetStoreTest
         assertEquals(inventorySize, petStore.getPetsForSale().size(), "Expected inventory does not match actual");
     }
 
+    /**
+     * Verify selling a poodle that was added twice throws a
+     * {@link DuplicatePetStoreRecordException} with the expected message
+     */
     @Test
     @DisplayName("Poodle Duplicate Record Exception Test")
     public void poodleDupRecordExceptionTest() {
@@ -77,6 +100,12 @@ public class PetStoreTest
 
     }
 
+    /**
+     * Verify selling the sphynx removes one item from the inventory
+     * and returns the matching cat
+     * @throws DuplicatePetStoreRecordException if duplicate pet record is found
+     * @throws PetNotFoundSaleException if pet is not found
+     */
     @Test
     @DisplayName("Sale of Sphynx Remove Item Test")
     public void sphynxSoldTest() throws DuplicatePetStoreRecordException, PetNotFoundSaleException {
@@ -113,7 +142,7 @@ public class PetStoreTest
                         petStore.getPetsForSale().size())),
                 dynamicTest("The cat objects match ", () -> assertEquals(sphynx.toString(),
                         removedItem.toString()))
-                );
+        );
         nodes.add(dynamicContainer("Cat Item 2 Test", dynamicTests));//dynamicNode("", dynamicContainers);
 
         return nodes.stream();

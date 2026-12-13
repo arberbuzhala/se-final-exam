@@ -11,17 +11,29 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests for the {@link Snake} class. Tests with {@code @Order(1)} use the
+ * shared domestic snake created in {@link #createAnimals()}; tests with
+ * {@code @Order(2)} replace it with a new snake for their own scenario.
+ */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class SnakeTests {
 
+    /** Snake shared by the tests in this class */
     private static Snake actualSnake;
 
+    /**
+     * Create the default domestic snake once before all tests run
+     */
     @BeforeAll
     public static void createAnimals()
     {
         actualSnake = new Snake(AnimalType.DOMESTIC, Skin.SCALES, Gender.UNKNOWN, Breed.UNKNOWN);
     }
 
+    /**
+     * Verify the snake's animal type is domestic
+     */
     @Test
     @Order(1)
     @DisplayName("Animal Test Type Tests Domestic")
@@ -31,6 +43,9 @@ public class SnakeTests {
                 + "] Actual[" + actualSnake.getAnimalType() + "]");
     }
 
+    /**
+     * Verify a domestic snake says hiss
+     */
     @Test
     @Order(1)
     @DisplayName("Snake Speak Hiss Tests")
@@ -39,6 +54,9 @@ public class SnakeTests {
         assertEquals("The snake goes hiss! hiss!", actualSnake.speak(), "I was expecting hiss");
     }
 
+    /**
+     * Verify the hypoallergenic message for a snake with scales
+     */
     @Test
     @Order(1)
     @DisplayName("Snake Scales is it Hyperallergetic")
@@ -48,6 +66,9 @@ public class SnakeTests {
                 "The snake is hyperallergetic!");
     }
 
+    /**
+     * Verify a snake has no legs
+     */
     @Test
     @Order(1)
     @DisplayName("Snake has no legs Test")
@@ -56,6 +77,9 @@ public class SnakeTests {
         assertFalse(actualSnake.hasLegs(), "Snakes should not have legs");
     }
 
+    /**
+     * Verify the gender of a female snake
+     */
     @Test
     @Order(2)
     @DisplayName("Snake Gender Test Female")
@@ -65,6 +89,9 @@ public class SnakeTests {
         assertEquals(Gender.FEMALE, actualSnake.getGender(), "Expecting Female Gender!");
     }
 
+    /**
+     * Verify the breed of a ball python snake
+     */
     @Test
     @Order(2)
     @DisplayName("Snake Breed Test BALL_PYTHON")
@@ -74,6 +101,9 @@ public class SnakeTests {
         assertEquals(Breed.BALL_PYTHON, actualSnake.getBreed(), "Expecting Ball Python breed!");
     }
 
+    /**
+     * Verify a wild snake says rattle
+     */
     @Test
     @Order(2)
     @DisplayName("Snake Speak Rattle Tests")
@@ -83,6 +113,9 @@ public class SnakeTests {
         assertEquals("The snake goes rattle! rattle!", actualSnake.speak(), "I was expecting rattle");
     }
 
+    /**
+     * Verify a snake with an unknown animal type says Psss
+     */
     @Test
     @Order(2)
     @DisplayName("Snake Speak Psss Tests")
@@ -92,6 +125,9 @@ public class SnakeTests {
         assertEquals("The snake goes Psss! Psss!", actualSnake.speak(), "I was expecting Psss");
     }
 
+    /**
+     * Verify toString includes the snake's breed
+     */
     @Test
     @Order(2)
     @DisplayName("Snake toString Test")
